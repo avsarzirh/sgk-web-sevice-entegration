@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGK 4A Entegrasyon Paneli</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+            <span>SGK 4A PANEL</span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a class="nav-link active" data-section="ise-giris">
+                        <i class="fas fa-user-plus"></i>
+                        <span>İşe Giriş</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-section="isten-cikis">
+                        <i class="fas fa-user-minus"></i>
+                        <span>İşten Çıkış</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-section="sorgulama">
+                        <i class="fas fa-search"></i>
+                        <span>Sorgulama</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-top: auto;">
+                    <a class="nav-link" data-section="ayarlar">
+                        <i class="fas fa-cog"></i>
+                        <span>SGK Ayarları</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div class="page-title">
+                <h1 id="section-title">İşe Giriş İşlemleri</h1>
+                <p id="section-desc">Yeni personel girişi için gerekli bilgileri doldurun.</p>
+            </div>
+            <div class="user-status">
+                <span class="status-badge status-success" id="connection-status">
+                    <i class="fas fa-circle"></i> SGK Bağlantısı Hazır
+                </span>
+            </div>
+        </header>
+
+        <!-- İşe Giriş Bölümü -->
+        <section id="section-ise-giris" class="section glass-card">
+            <form id="form-ise-giris" class="form-grid">
+                <div class="form-group">
+                    <label>TC Kimlik No</label>
+                    <input type="text" name="tckimlikNo" placeholder="11 haneli TCKN" maxlength="11" required>
+                </div>
+                <div class="form-group">
+                    <label>Ad</label>
+                    <input type="text" name="ad" placeholder="Personel Adı" required>
+                </div>
+                <div class="form-group">
+                    <label>Soyad</label>
+                    <input type="text" name="soyad" placeholder="Personel Soyadı" required>
+                </div>
+                <div class="form-group">
+                    <label>İşe Giriş Tarihi</label>
+                    <input type="text" name="giristarihi" placeholder="GG.AA.YYYY" required>
+                </div>
+                <div class="form-group">
+                    <label>Sigortalı Türü</label>
+                    <select name="sigortaliTuru" required>
+                        <option value="0">0 - Zorunlu</option>
+                        <option value="7">7 - Çırak/Stajyer</option>
+                        <option value="8">8 - SGDP</option>
+                        <option value="19">19 - Stajyer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Meslek Kodu</label>
+                    <input type="text" name="meslekkodu" placeholder="Örn: 9411.01">
+                </div>
+                <div class="form-group">
+                    <label>Görev Kodu</label>
+                    <select name="gorevkodu" required>
+                        <option value="02">02 - İşçi</option>
+                        <option value="01">01 - İşveren/Vekil</option>
+                        <option value="05">05 - Çırak/Stajyer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Öğrenim Durumu</label>
+                    <select name="ogrenimkodu" required>
+                        <option value="5">Üniversite</option>
+                        <option value="4">Lise</option>
+                        <option value="3">Ortaokul</option>
+                        <option value="2">İlkokul</option>
+                        <option value="6">Yüksek Lisans</option>
+                        <option value="7">Doktora</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ÇSGB İşkolu</label>
+                    <input type="text" name="csgbiskolu" placeholder="01-20 arası" value="01">
+                </div>
+                <div class="form-group">
+                    <label>Eski Hükümlü</label>
+                    <select name="eskihukumlu">
+                        <option value="H">H - Hayır</option>
+                        <option value="E">E - Evet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Engelli</label>
+                    <select name="ozurlu">
+                        <option value="H">H - Hayır</option>
+                        <option value="E">E - Evet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mezuniyet Bölümü</label>
+                    <input type="text" name="mezuniyetbolumu" placeholder="Örn: Bilgisayar Müh.">
+                </div>
+                <div class="form-group">
+                    <label>Mezuniyet Yılı</label>
+                    <input type="number" name="mezuniyetyili" placeholder="YYYY">
+                </div>
+                <div class="form-group">
+                    <label>Kısmi Süreli Çalışma</label>
+                    <select name="kismiSureliCalisiyormu" id="ise-giris-kismi">
+                        <option value="H">H - Hayır</option>
+                        <option value="E">E - Evet</option>
+                    </select>
+                </div>
+                <div class="form-group" id="group-kismi-gun" style="display: none;">
+                    <label>Kısmi Gün Sayısı</label>
+                    <input type="number" name="kismiSureliCalismaGunSayisi" placeholder="1-29" min="1" max="29">
+                </div>
+                <div class="form-group full-width" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary" id="btn-ise-giris-kaydet">
+                        <i class="fas fa-cloud-upload-alt"></i> SGK'ya Bildir
+                    </button>
+                    <button type="reset" class="btn btn-secondary">Temizle</button>
+                </div>
+            </form>
+            <div id="result-ise-giris" class="results-area" style="display: none;">
+                <!-- Sonuç buraya gelecek -->
+            </div>
+        </section>
+
+        <!-- İşten Çıkış Bölümü (Gizli) -->
+        <section id="section-isten-cikis" class="section glass-card" style="display: none;">
+            <form id="form-isten-cikis" class="form-grid">
+                <div class="form-group">
+                    <label>TC Kimlik No</label>
+                    <input type="text" name="tckimlikNo" placeholder="11 haneli TCKN" maxlength="11" required>
+                </div>
+                <div class="form-group">
+                    <label>Ad</label>
+                    <input type="text" name="ad" placeholder="Personel Adı" required>
+                </div>
+                <div class="form-group">
+                    <label>Soyad</label>
+                    <input type="text" name="soyad" placeholder="Personel Soyadı" required>
+                </div>
+                <div class="form-group">
+                    <label>İşten Çıkış Tarihi</label>
+                    <input type="text" name="istenCikisTarihi" placeholder="GG.AA.YYYY" required>
+                </div>
+                <div class="form-group">
+                    <label>Çıkış Nedeni</label>
+                    <select name="istenCikisNedeni" required>
+                        <option value="03">03 - Belirsiz İş Sözleşmesi (İşçi)</option>
+                        <option value="01">01 - Deneme Süresinde (İşveren)</option>
+                        <option value="08">08 - Emeklilik</option>
+                        <option value="22">22 - Diğer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Belge Türü</label>
+                    <input type="text" name="belgeturu" value="01" required>
+                </div>
+                <div class="form-group">
+                    <label>Hakedilen Ücret</label>
+                    <input type="number" step="0.01" name="hakedilenucret" value="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Eksik Gün Sayısı</label>
+                    <input type="number" name="eksikgunsayisi" placeholder="0-31">
+                </div>
+                <div class="form-group">
+                    <label>Eksik Gün Nedeni</label>
+                    <select name="eksikgunnedeni">
+                        <option value="00">Yok</option>
+                        <option value="01">İstirahat</option>
+                        <option value="02">Ücretsiz İzin</option>
+                        <option value="03">Disiplin Cezası</option>
+                        <option value="06">Kısmi İstihdam</option>
+                        <option value="14">Diğer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Prim/İkramiye</label>
+                    <input type="number" step="0.01" name="primikramiye" value="0.00">
+                </div>
+                <div class="form-group full-width" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-out-alt"></i> SGK'dan Çıkış Yap
+                    </button>
+                </div>
+            </form>
+            <div id="result-isten-cikis" class="results-area" style="display: none;"></div>
+        </section>
+
+        <!-- Sorgulama Bölümü (Gizli) -->
+        <section id="section-sorgulama" class="section glass-card" style="display: none;">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>TC Kimlik No</label>
+                    <input type="text" id="query-tckn" placeholder="11 haneli TCKN" maxlength="11">
+                </div>
+                <div class="form-group">
+                    <label>İşlem Türü</label>
+                    <select id="query-type">
+                        <option value="giris">İşe Giriş Sorgula</option>
+                        <option value="cikis">İşten Çıkış Sorgula</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <button class="btn btn-primary" id="btn-sorgula">
+                        <i class="fas fa-search"></i> SGK'dan Sorgula
+                    </button>
+                </div>
+            </div>
+            <div id="result-sorgulama" class="results-area" style="margin-top: 2rem;">
+                <!-- Tablo buraya gelecek -->
+            </div>
+        </section>
+
+        <!-- Ayarlar Bölümü (Gizli) -->
+        <section id="section-ayarlar" class="section glass-card" style="display: none;">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>SGK Kullanıcı Adı</label>
+                    <input type="text" id="config-user" placeholder="Kullanıcı Adı">
+                </div>
+                <div class="form-group">
+                    <label>Sistem Şifresi</label>
+                    <input type="password" id="config-sys-pass" placeholder="******">
+                </div>
+                <div class="form-group">
+                    <label>İşyeri Şifresi</label>
+                    <input type="password" id="config-work-pass" placeholder="******">
+                </div>
+                <div class="form-group">
+                    <label>İşyeri Kodu</label>
+                    <input type="text" id="config-work-code-short" placeholder="4-5 hane" maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label>İşyeri Sicil (26 Hane)</label>
+                    <input type="text" id="config-work-sicil" placeholder="26 haneli sicil no" maxlength="26">
+                    <small id="sicil-counter" style="color: var(--text-muted); font-size: 0.7rem;">0 / 26</small>
+                </div>
+                <div class="form-group">
+                    <label>App API Key (X-API-KEY)</label>
+                    <input type="password" id="config-api-key" placeholder="API Anahtarınızı buraya girin">
+                </div>
+                <div class="form-group full-width">
+                    <button class="btn btn-primary" id="btn-save-config">
+                        <i class="fas fa-save"></i> Ayarları Yerel Olarak Kaydet
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

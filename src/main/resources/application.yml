@@ -1,0 +1,50 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: sgk-4a-integration
+  # Aktif edilecek profili belirler.
+  # "demo": Gerçek SGK API'sine istek atmadan test süreçlerini çalıştırır. PDF, Kayıt vb. sahte yanıtlar döner.
+  # Boş (veya !demo olan herhangi bir şey): Gerçek SGK API'sini çağırır.
+  profiles:
+    active: demo # Demo modunu kapatmak için bu satırı yorum satırı yapın veya "prod" yazın.
+  jackson:
+    default-property-inclusion: non_null
+
+sgk:
+  # Canlı (Gerçek) ortam WSDL adresleri
+  wsdl:
+    ise-giris: https://uyg.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIseGirisService
+    isten-cikis: https://uyg.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIstenCikisService
+
+  # Kullanıcı kimlik bilgileri (Opsiyonel: Arayüzden girilmediği durumlar için yedek)
+  kullanici:
+    kullanici-adi: ${SGK_KULLANICI_ADI:}
+    isyeri-kodu: ${SGK_ISYERI_KODU:}
+    sistem-sifre: ${SGK_SISTEM_SIFRE:}
+    isyeri-sifre: ${SGK_ISYERI_SIFRE:}
+    isyeri-sicil: ${SGK_ISYERI_SICIL:}
+
+  # Güvenlik Ayarları (myikonline entegrasyonu için X-API-KEY)
+  api:
+    key: ${SGK_API_KEY:sgk-api-key-default-123}
+
+  # HTTP bağlantı zaman aşımı ayarları (milisaniye)
+  timeout:
+    connect: 10000
+    receive: 30000
+
+  # PDF dosyalarının kaydedileceği dizin
+  pdf:
+    output-dir: ${SGK_PDF_DIR:./sgk-pdf-output}
+
+logging:
+  level:
+    tr.gov.sgk: DEBUG
+    org.apache.cxf: DEBUG
