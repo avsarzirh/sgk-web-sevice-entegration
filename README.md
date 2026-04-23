@@ -45,4 +45,7 @@ Bu servis sayesinde kurumlarınızın HR süreçlerine dahil edebileceğiniz yet
 ## 🔗 Potansiyel Kullanım Senaryoları
 - Kendi iç ERP (Kurumsal Kaynak Planlama) yazılımınız içinden tek butona basarak SGK işe giriş veya çıkış yapılması.
 - Onboarding süreçlerinde yeni işe başlayan bir personelin ilgili bilgileri onaylandığında doğrudan arka planda bu servisin çağrılması ve sürecin insan müdahalesi olmadan tamamlanması.
-- **Güvenli Test ve Portfolyo Gösterimi (Demo Modu):** Gerçek SGK şifrelerine sahip olmayan geliştiricilerin veya şirketlerin uygulamayı `spring.profiles.active=demo` profili ile başlatarak; gerçek sistemlere hiç dokunmadan JSON yanıtlarını, sahte PDF üretimlerini ve mimariyi güvenle test edebilmeleri.
+- **Güvenli Test ve Portfolyo Gösterimi:** 
+  - **Demo Modu (`active=demo`):** Gerçek SGK şifrelerine sahip olmayan geliştiricilerin gerçek sistemlere hiç dokunmadan; sahte JSON yanıtları ve "DEMO" damgalı PDF üretimleri ile mimariyi test edebilmelerini sağlar.
+  - **Test Modu (`active=test`):** SGK'nın sağladığı **gerçek test sunucularına (`sgkt.sgk.gov.tr`)** istek atar. Kodun doğruluğunu gerçek servislerle ama test ortamında denemek için kullanılır.
+  - **Canlı Mod (`active=prod`):** Doğrudan SGK'nın resmi üretim sunucularına bağlanır.

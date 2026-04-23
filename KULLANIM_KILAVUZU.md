@@ -37,11 +37,15 @@ Uygulamanız iki farklı profilde (modda) çalışmaktadır. İlgili yapılandı
 
 ### A. Demo Modu (Kurulum ve Portfolyo Test Kapsamı İçin Önerilen)
 Gerçek SGK sunucularına asla istek atılmaz; tamamen "demo ve portfolyo sunumu" maksatlıdır. İnsanlar, hiçbir geçerli şifre olmadan sistemin saniyesinde JSON üretmesini veya sahte **demo pdf** damgalı belgeler dökmesini sıfır riskle test edebilirler.
-> **Aktif Etmek İçin:** `application.yml` dosyasındaki ilgili satır `active: demo` olarak kalmalıdır.
+> **Aktif Etmek İçin:** `active: demo`
 
-### B. Gerçek (Prod) Modu (Canlı Sistem Kullanımı)
-Uygulamanın resmi olarak SGK'ya bağlanacağı asıl moddur.
-> **Aktif Etmek İçin:** `active: demo` yazısını silin veya o satıra `active: prod` yazın. Gerçek hata mesajları ve gerçek işlemler devreye girecektir.
+### B. Test Modu (Gerçek Test Sunucuları)
+Uygulamanın SGK tarafından sağlanan **gerçek test ortamına (`sgkt.sgk.gov.tr`)** bağlandığı moddur. Gerçek bir web servisine istek atılır ancak işlemler test sunucularında gerçekleşir.
+> **Aktif Etmek İçin:** `active: test`
+
+### C. Gerçek (Prod) Modu (Canlı Sistem Kullanımı)
+Uygulamanın resmi olarak SGK'nın canlı sunucularına (`uyg.sgk.gov.tr`) bağlanacağı asıl moddur.
+> **Aktif Etmek İçin:** `active: prod` veya satırı boş bırakın. Gerçek hata mesajları ve gerçek işlemler devreye girecektir.
 
 ---
 
@@ -82,6 +86,9 @@ Swagger içeresindeki menülerden dilediğiniz Endpoint'i (Örn: `/api/sgk/ise-g
 
 🔸 **Demo Modundayken:**
 Göndereceğiniz TC numarası, isim listesi ya da SGK şifresi parametrelerinin içinin **hiçbir önemi yoktur**. İşlemi yormamak için rastgele doldurarak `Execute` yapabilirsiniz. Sistem her zaman size SGK kalitesinde geçerli başarılı JSON'lar (`S`) üretecektir.
+
+🔸 **Test Modundayken:**
+SGK'nın test sunucularına gerçek istekler gider. Belirttiğiniz şifrelerin SGK test ortamında geçerli olması gerekir.
 
 🔸 **Gerçek (Prod) Modundayken:**
 > [!CAUTION]
