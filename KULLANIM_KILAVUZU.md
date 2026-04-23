@@ -102,3 +102,6 @@ SGK'nın test sunucularına gerçek istekler gider. Belirttiğiniz şifrelerin S
 
 💡 **İyi Geliştirmeler ve Testler Dileriz!** 
 Uygulamayı dilediğiniz ERP veya İK yazılımlarınıza JSON tabanlı bu hafif mikroservis sayesinde hızlıca dahil edebilirsiniz.
+
+---
+**Not:** Bu projenin geliştirilmesi için gerekli olan bilgiler ve kaynaklar "e.sgk.gov.tr" adresinden alınmıştır.

@@ -106,3 +106,6 @@ Gövdeye yine `kullaniciBilgileri`'ni barındıran basit bir JSON atılır. Kar�
 
 ## Özet Olarak Yazılımcılara Tavsiye
 Her işleme başlarken bir HTTP Client kütüphanesi (Örn: Axios, OkHttp, Guzzle) ayarlayın. Bütün isteklere standart Header olarak `X-API-KEY`'i gömün ve atacağınız POST verilerinizin gövdesine (body) her daim `kullaniciBilgileri` ağacını dahil edin. Gerisini SGK uygulamamız kusursuzca halledecektir.
+
+---
+**Not:** Bu projenin geliştirilmesi için gerekli olan bilgiler ve kaynaklar "e.sgk.gov.tr" adresinden alınmıştır.

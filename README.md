@@ -49,3 +49,6 @@ Bu servis sayesinde kurumlarınızın HR süreçlerine dahil edebileceğiniz yet
   - **Demo Modu (`active=demo`):** Gerçek SGK şifrelerine sahip olmayan geliştiricilerin gerçek sistemlere hiç dokunmadan; sahte JSON yanıtları ve "DEMO" damgalı PDF üretimleri ile mimariyi test edebilmelerini sağlar.
   - **Test Modu (`active=test`):** SGK'nın sağladığı **gerçek test sunucularına (`sgkt.sgk.gov.tr`)** istek atar. Kodun doğruluğunu gerçek servislerle ama test ortamında denemek için kullanılır.
   - **Canlı Mod (`active=prod`):** Doğrudan SGK'nın resmi üretim sunucularına bağlanır.
+
+---
+**Not:** Bu projenin geliştirilmesi için gerekli olan bilgiler ve kaynaklar "e.sgk.gov.tr" adresinden alınmıştır.
