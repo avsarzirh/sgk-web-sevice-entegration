@@ -8,6 +8,11 @@ Dış sistemlerin (SAP, Logo, yerel İK yazılımları, özel CRM'ler vb.) bu mi
 
 Bu uygulama "Statik" değil, **"Dinamik ve Multi-Tenant"** bir yapıya sahiptir.
 Bu ne demektir? Uygulama sizin yerinize şifre saklamaz (isteme bağlı olarak sabit `.env` ile çalıştırabilirsiniz ancak mecburi değildir). Diğer İK yazılımınız, SGK sunucularına bir bildirge atacağı zaman;
+1. Şirketin geçerli SGK kurum şifrelerini anlık olarak kendi veritabanından çeker.
+2. Bu şifreleri işe girecek personelin verileri ile birlikte tek bir **JSON Gövdesi (Body)** içerisinde paketleyerek bizim uygulamamıza (`POST /api/sgk/ise-giris`) fırlatır.
+3. Uygulamamız o şifreleri alıp devlete iletir, işlemi yapar ve size standartlaştırılmış taze bir JSON sonucu (veya referans numarasını) geri döner.
+
+> ℹ️ **Ortam Bilgisi:** Uygulama `demo` (sahte veri), `test` (SGK test sunucuları) veya `prod` (canlı ortam) modlarında çalışabilir. Entegrasyon aşamasında `test` modunun kullanılması önerilir.
 
 ---
 
