@@ -1,4 +1,4 @@
-package tr.gov.sgk.sgk4a.config;
+package tr.gov.sgk.core.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,6 +33,13 @@ public class ApiKeyFilter extends OncePerRequestFilter {
         }
 
         String requestKey = request.getHeader(HEADER_NAME);
+        if (requestKey != null) {
+            try {
+                requestKey = java.net.URLDecoder.decode(requestKey, "UTF-8");
+            } catch (Exception e) {
+                // Hata yoksayılabilir, orijinal header kullanılmaya devam eder
+            }
+        }
 
         if (apiKey.equals(requestKey)) {
             UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
@@ -41,7 +48,8 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } else {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Gecersiz API Anahtari. Lutfen 'X-API-KEY' header bilgisini kontrol edin.");
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"sonucMesaj\": \"Geçersiz API Anahtarı. Lütfen ayarlar sayfasından doğru 'X-API-KEY' bilgisini girin.\"}");
         }
     }
 }

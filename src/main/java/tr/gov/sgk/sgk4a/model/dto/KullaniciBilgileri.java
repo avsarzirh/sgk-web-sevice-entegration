@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * Her SOAP metod çağrımında zorunlu olarak gönderilmesi gereken kullanıcı bilgileri.
@@ -34,12 +35,14 @@ public class KullaniciBilgileri {
      * Sistem şifresi.
      */
     @NotBlank(message = "Sistem şifre boş olamaz")
+    @ToString.Exclude
     private String sistemSifre;
 
     /**
      * İşyeri şifresi.
      */
     @NotBlank(message = "İşyeri şifre boş olamaz")
+    @ToString.Exclude
     private String isyeriSifre;
 
     /**

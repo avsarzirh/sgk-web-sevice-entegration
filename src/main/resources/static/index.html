@@ -5,8 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SGK 4A Entegrasyon Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/tr.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
 </head>
 
 <body>
@@ -33,6 +40,12 @@
                     <a class="nav-link" data-section="sorgulama">
                         <i class="fas fa-search"></i>
                         <span>Sorgulama</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-section="vizite">
+                        <i class="fas fa-notes-medical"></i>
+                        <span>Çalışmadı Bildirimi (Vizite)</span>
                     </a>
                 </li>
                 <li class="nav-item" style="margin-top: auto;">
@@ -75,7 +88,7 @@
                 </div>
                 <div class="form-group">
                     <label>İşe Giriş Tarihi</label>
-                    <input type="text" name="giristarihi" placeholder="GG.AA.YYYY" required>
+                    <input type="text" name="giristarihi" class="date-picker" placeholder="GG.AA.YYYY" required>
                 </div>
                 <div class="form-group">
                     <label>Sigortalı Türü</label>
@@ -175,20 +188,87 @@
                 </div>
                 <div class="form-group">
                     <label>İşten Çıkış Tarihi</label>
-                    <input type="text" name="istenCikisTarihi" placeholder="GG.AA.YYYY" required>
+                    <input type="text" name="istenCikisTarihi" class="date-picker" placeholder="GG.AA.YYYY" required>
                 </div>
                 <div class="form-group">
                     <label>Çıkış Nedeni</label>
                     <select name="istenCikisNedeni" required>
-                        <option value="03">03 - Belirsiz İş Sözleşmesi (İşçi)</option>
-                        <option value="01">01 - Deneme Süresinde (İşveren)</option>
-                        <option value="08">08 - Emeklilik</option>
-                        <option value="22">22 - Diğer</option>
+                        <option value="01">01-deneme süreli iş sözleşmesinin işverence feshi</option>
+                        <option value="02">02-deneme süreli iş sözleşmesinin işçi tarafından feshi</option>
+                        <option value="03">03-Belirsiz süreli iş sözleşmesinin işçi tarafından feshi</option>
+                        <option value="04">04-Belirsiz süreli iş sözleşmesinin işveren tarafından haklı sebep bildirilmeden feshi</option>
+                        <option value="05">05-belirli süreli iş sözleşmesinin sona ermesi</option>
+                        <option value="08">08-emeklilik(yaşlılık) veya toptan ödeme nedeniyle</option>
+                        <option value="09">09-malulen emeklilik nedeniyle</option>
+                        <option value="10">10-ölüm</option>
+                        <option value="11">11-iş kazası sonucu ölüm</option>
+                        <option value="12">12-askerlik</option>
+                        <option value="13">13-kadın işçinin evlenmesi</option>
+                        <option value="14">14-emeklilik için yaş dışında diğer şartların tamamlanması</option>
+                        <option value="15">15-toplu işçi çıkarma</option>
+                        <option value="16">16-sözleşme sona ermeden sigortalının aynı işverene ait işyerine nakil</option>
+                        <option value="17">17-çalıştığı işyerinin kapanması-feshi</option>
+                        <option value="18">18-işin sona ermesi</option>
+                        <option value="19">19-mevsim bitimi</option>
+                        <option value="20">20-kampanya bitimi</option>
+                        <option value="21">21-statü değişikliği</option>
+                        <option value="22">22-diğer nedenler</option>
+                        <option value="23">23-İşçi tarafından zorunlu nedenlerle fesih</option>
+                        <option value="24">24-işçi tarafından sağlık nedeniyle fesih</option>
+                        <option value="25">25-işverenin ahlak ve iyiniyet kurallara aykırı davranışı nedeniyle</option>
+                        <option value="26">26-disiplin kurulu kararı ile</option>
+                        <option value="27">27-işveren tarafından zorunlu nedenlerle ve tutukluluk nedeniyle</option>
+                        <option value="28">28-işveren tarafından sağlık nedeniyle</option>
+                        <option value="29">29-işveren tarafından işçinin ahlak ve iyi niyet kurallarına aykırı davranışı nedeniyle</option>
+                        <option value="30">30-vize süresinin bitimi</option>
+                        <option value="31">31-borçlar,sendikalar,grev ve lokavt kanunu kapsamında kendi istek ve kusuru dışında</option>
+                        <option value="32">32-4046 sayılı kanunun 21. maddesine göre özelleştirme nedeniyle</option>
+                        <option value="33">33-gazeteci tarafından sözleşmenin feshi</option>
+                        <option value="34">34-işyerinin devri işin veya işyerinin niteliğinin değişmesi nedeniyle</option>
+                        <option value="35">35-6495 SK nedeniyle devlet memurluğuna geçenler</option>
+                        <option value="36">36-KHK ile işyerinin kapatılması</option>
+                        <option value="37">37-KHK ile kamu görevinden çıkarma</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Belge Türü</label>
-                    <input type="text" name="belgeturu" value="01" required>
+                    <select name="belgeturu" required>
+                        <option value="01">01 - Hizmet akdi ile tüm sigorta kollarına tabi çalışanlar</option>
+                        <option value="02">02 - Sosyal güvenlik destek primine tabi çalışanlar</option>
+                        <option value="04">04 - Yer altında sürekli çalışanlar (Maden işyerlerinde 1/10/2008 öncesi çalışması olanlar için)</option>
+                        <option value="05">05 - Yer altında gruplu çalışanlar (Maden işyerlerinde 1/10/2008 öncesi çalışması olanlar için)</option>
+                        <option value="06">06 - Yer üstü gruplu çalışanlar (Maden işyerlerinde 1/10/2008 öncesi çalışması olanlar için)</option>
+                        <option value="07">07 - 3308 sayılı kanunda belirtilen aday çırak, çırak ve mesleki işletmelerde eğitim gören öğrenciler</option>
+                        <option value="12">12 - Geçici 20. maddeye tabi olanlar</option>
+                        <option value="13">13 - Tüm sigorta kollarına tabi olup işsizlik sigortası primi kesilmeyenler</option>
+                        <option value="14">14 - Libya'da çalışanlar</option>
+                        <option value="19">19 - Ceza infaz kurumları ile tutukevleri bünyesinde oluşturulan tesis atölye ve benzeri ünitelerde çalıştırılan hükümlü ve tutuklular</option>
+                        <option value="20">20 - İstisna akdine istinaden Almanya'ya götürülen Türk işçiler</option>
+                        <option value="21">21 - Türk işverenler tarafından sosyal güvenlik sözleşmesi imzalanmamış ülkelere götürülerek çalıştırılan Türk işçileri</option>
+                        <option value="22">22 - Meslek liselerinde okumakta iken veya yüksek öğrenimleri sırasında zorunlu staja tabi tutulan öğrenciler</option>
+                        <option value="23">23 - Harp malülleri ile 3713 ve 2330 sayılı kanunlara göre vazife malüllüğü aylığı alanlardan kısa vadeli sigorta kollarına tabi olanlar</option>
+                        <option value="24">24 - Harp malülleri ile 3713 ve 2330 sayılı kanunlara göre vazife malüllüğü aylığı alanlardan kısa ve uzun vadeli sigorta kollarına tabi olanlar</option>
+                        <option value="25">25 - Türkiye İş Kurumu tarafından düzenlenen eğitimlere katılan kursiyerler</option>
+                        <option value="28">28 - 4046 sayılı kanunun 21 inci maddesi kapsamında iş kaybı tazminatı alanlar</option>
+                        <option value="29">29 - Tüm sigorta kollarına tabi çalışıp 60 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="30">30 - İşsizlik sigortası hariç 60 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="31">31 - Harp malülleri ile 3713 ve 2330 sayılı kanunlara göre vazife malüllüğü aylığı alanlardan kısa ve uzun vadeli sigorta kollarına tabi olup 60 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="32">32 - Tüm sigorta kollarına tabi çalışıp 90 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="33">33 - İşsizlik sigortası hariç 90 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="34">34 - Harp malülleri ile 3713 ve 2330 sayılı kanunlara göre vazife malüllüğü aylığı alanlardan kısa ve uzun vadeli sigorta kollarına tabi olup 90 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="35">35 - Tüm sigorta kollarına tabi çalışıp 180 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="36">36 - İşsizlik sigortası hariç 180 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="37">37 - Harp malülleri ile 3713 ve 2330 sayılı kanunlara göre vazife malüllüğü aylığı alanlardan kısa ve uzun vadeli sigorta kollarına tabi olup 180 gün fiili hizmet süresi zammına tabi çalışanlar</option>
+                        <option value="39">39 - Birleşik Krallıkta ikamet edenler ve İşviçre vatandaşı olanlardan uzun vadeli sigorta kolunun uygulanmasını talep etmeyenler</option>
+                        <option value="41">41 - Kamu idarelerinde iş akdi askıda olanlar</option>
+                        <option value="42">42 - 3308 Sayılı Kanunda Belirtilen Aday Çırak, Çırak ve İşletmelerde Mesleki Eğitim Gören Öğrencilerden Bakmakla Yükümlü Olunmayanlar</option>
+                        <option value="43">43 - Meslek Liselerinde Okumakta İken veya Yüksek Öğrenimleri Sırasında Staja Tabi Tutulan Öğrenciler İle 2547 Sayılı Kanun Uyarınca Üniversitelerde Kısmi Zamanlı Çalıştırılan Öğrencilerden Bakmakla Yükümlü Olunmayanlar</option>
+                        <option value="44">44 - Türkiye İş Kurumu Tarafından Düzenlenen Eğitimlere Katılan Kursiyerlerden Bakmakla Yükümlü Olunmayanlar</option>
+                        <option value="48">48 - EMEKLİ YERALTINDA ÇALIŞAN</option>
+                        <option value="49">49 - TAMAMLAYICI BAKMAKLA YÜK.</option>
+                        <option value="50">50 - TAMAMLAYICI BAKM YÜK.OLM.</option>
+                        <option value="51">51 - GÜVENLİK KORUCULARI EK-15.</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>Hakedilen Ücret</label>
@@ -201,12 +281,30 @@
                 <div class="form-group">
                     <label>Eksik Gün Nedeni</label>
                     <select name="eksikgunnedeni">
-                        <option value="00">Yok</option>
-                        <option value="01">İstirahat</option>
-                        <option value="02">Ücretsiz İzin</option>
-                        <option value="03">Disiplin Cezası</option>
-                        <option value="06">Kısmi İstihdam</option>
-                        <option value="14">Diğer</option>
+                        <option value="00">00-Eksik gün bildirilmeyecek.</option>
+                        <option value="01">01-İstirahat</option>
+                        <option value="02">02-Ücretsiz/aylıksız izin</option>
+                        <option value="03">03-Disiplin cezası</option>
+                        <option value="04">04-Gözaltına alınma</option>
+                        <option value="05">05-Tutukluluk</option>
+                        <option value="06">06-Kısmi istihdam</option>
+                        <option value="07">07-Puantaj kayıtları</option>
+                        <option value="08">08-Grev</option>
+                        <option value="09">09-Lokavt</option>
+                        <option value="10">10-Genel hayatı etkileyen olaylar</option>
+                        <option value="11">11-Doğal afet</option>
+                        <option value="12">12-Birden fazla</option>
+                        <option value="14">14-Diğer</option>
+                        <option value="15">15-Devamsızlık</option>
+                        <option value="16">16-Fesih tarihinde çalışmamış</option>
+                        <option value="17">17-Ev hizmetlerinde 30 günden az</option>
+                        <option value="18">18-Kısa çalışma ödeneği</option>
+                        <option value="19">19-Ücretsiz doğum izni</option>
+                        <option value="20">20-Ücretsiz yol izni</option>
+                        <option value="21">21-Diğer ücretsiz izin</option>
+                        <option value="22">22-5434 SK ek 76, GM 192</option>
+                        <option value="23">23-Yarım çalışma ödeneği</option>
+                        <option value="24">24-Yarım çalışma ödeneği ve diğer nedenler</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -244,6 +342,146 @@
             </div>
             <div id="result-sorgulama" class="results-area" style="margin-top: 2rem;">
                 <!-- Tablo buraya gelecek -->
+            </div>
+        </section>
+
+        <!-- Vizite Bölümü (Gizli) -->
+        <section id="section-vizite" class="section glass-card" style="display: none;">
+            <!-- Sub Tabs -->
+            <div class="sub-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-secondary active sub-tab-btn" data-target="vizite-sub-sorgula" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-search"></i> Rapor Sorgula & Onay
+                </button>
+                <button class="btn btn-secondary sub-tab-btn" data-target="vizite-sub-onayli" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-check-double"></i> Onaylı Raporlar & İptal
+                </button>
+                <button class="btn btn-secondary sub-tab-btn" data-target="vizite-sub-manuel" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-keyboard"></i> Manuel Çalışmazlık
+                </button>
+                <button class="btn btn-secondary sub-tab-btn" data-target="vizite-sub-iletisim" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+                    <i class="fas fa-envelope"></i> İşveren İletişim
+                </button>
+            </div>
+
+            <!-- Sub Tab 1: Sorgula & Onay -->
+            <div id="vizite-sub-sorgula" class="vizite-sub-content">
+                <div class="form-grid" style="margin-bottom: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="flex: 1; min-width: 200px;">
+                        <label>Arama Tipi</label>
+                        <select id="vizite-sorgu-tipi">
+                            <option value="tarih">Tarihe Göre Arama (Poliklinik)</option>
+                            <option value="tckn">TC Kimlik No ile Arama</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="group-vizite-tarih" style="flex: 1; min-width: 200px;">
+                        <label>Tarih</label>
+                        <input type="text" id="vizite-tarih" class="date-picker" placeholder="GG.AA.YYYY" value="20.05.2026">
+                    </div>
+                    <div class="form-group" id="group-vizite-tckn" style="flex: 1; min-width: 200px; display: none;">
+                        <label>TC Kimlik No</label>
+                        <input type="text" id="vizite-sorgu-tckn" placeholder="11 Haneli TCKN">
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btn-vizite-sorgula" style="height: 46px;">
+                            <i class="fas fa-search"></i> Raporları Sorgula
+                        </button>
+                    </div>
+                </div>
+                <div id="result-vizite" class="results-area" style="overflow-x: auto;">
+                    <!-- Vizite Tablosu buraya gelecek -->
+                </div>
+            </div>
+
+            <!-- Sub Tab 2: Onaylı Raporlar -->
+            <div id="vizite-sub-onayli" class="vizite-sub-content" style="display: none;">
+                <div class="form-grid" style="margin-bottom: 1.5rem; display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="flex: 1; min-width: 200px;">
+                        <label>Başlangıç Tarihi</label>
+                        <input type="text" id="vizite-onayli-tarih1" class="date-picker" placeholder="GG.AA.YYYY" value="01.05.2026">
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 200px;">
+                        <label>Bitiş Tarihi</label>
+                        <input type="text" id="vizite-onayli-tarih2" class="date-picker" placeholder="GG.AA.YYYY" value="20.05.2026">
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btn-vizite-onayli-sorgula" style="height: 46px;">
+                            <i class="fas fa-search"></i> Onaylı Raporları Sorgula
+                        </button>
+                    </div>
+                </div>
+                <div id="result-vizite-onayli" class="results-area" style="overflow-x: auto;">
+                    <!-- Onaylı Raporlar Tablosu buraya gelecek -->
+                </div>
+            </div>
+
+            <!-- Sub Tab 3: Manuel Çalışmazlık -->
+            <div id="vizite-sub-manuel" class="vizite-sub-content" style="display: none;">
+                <div class="form-grid" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label>TC Kimlik No</label>
+                        <input type="text" id="manuel-tckn" placeholder="11 Haneli TCKN">
+                    </div>
+                    <div class="form-group">
+                        <label>Nitelik Durumu</label>
+                        <select id="manuel-nitelik">
+                            <option value="H">H (Hayır - Çalışmadı)</option>
+                            <option value="E">E (Evet - Çalıştı)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rapor Başlangıç Tarihi</label>
+                        <input type="text" id="manuel-baslangic" class="date-picker" placeholder="GG.AA.YYYY">
+                    </div>
+                    <div class="form-group">
+                        <label>İşe Başlama Tarihi</label>
+                        <input type="text" id="manuel-ise-baslama" class="date-picker" placeholder="GG.AA.YYYY">
+                    </div>
+                    <div class="form-group full-width" style="text-align: right;">
+                        <button class="btn btn-primary" id="btn-manuel-kaydet">
+                            <i class="fas fa-save"></i> Manuel Bildirim Kaydet
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="border-top: 1px solid var(--border); padding-top: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem; font-family: 'Outfit', sans-serif; font-size: 1.25rem;">Kayıtlı Manuel Bildirimleri Görüntüle</h3>
+                    <div style="display: flex; gap: 1.5rem; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label>Sorgulanacak TC Kimlik No</label>
+                            <input type="text" id="manuel-sorgu-tckn" placeholder="11 Haneli TCKN">
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary" id="btn-manuel-sorgula" style="height: 46px;">
+                                <i class="fas fa-search"></i> Sorgula
+                            </button>
+                        </div>
+                    </div>
+                    <div id="result-vizite-manuel" class="results-area" style="overflow-x: auto;">
+                        <!-- Manuel Bildirimler Tablosu buraya gelecek -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Tab 4: İşveren İletişim -->
+            <div id="vizite-sub-iletisim" class="vizite-sub-content" style="display: none;">
+                <div class="form-grid" style="margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label>İşveren E-Posta Adresi</label>
+                        <input type="email" id="iletisim-eposta" placeholder="ornek@firma.com">
+                    </div>
+                    <div class="form-group">
+                        <label>İşveren Cep Telefonu (Örn: 5XXXXXXXXX)</label>
+                        <input type="text" id="iletisim-ceptel" placeholder="5XXXXXXXXX" maxlength="10">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-secondary" id="btn-iletisim-getir">
+                        <i class="fas fa-sync"></i> Bilgileri Getir
+                    </button>
+                    <button class="btn btn-primary" id="btn-iletisim-kaydet">
+                        <i class="fas fa-save"></i> İletişim Bilgilerini Kaydet
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -286,7 +524,7 @@
 
     <div class="toast-container" id="toast-container"></div>
 
-    <script src="js/app.js"></script>
+    <script type="module" src="js/app.js?v=1.0.3"></script>
 </body>
 
 </html>

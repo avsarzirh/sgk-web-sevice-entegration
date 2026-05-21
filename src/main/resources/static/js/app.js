@@ -1,24 +1,12 @@
+import { state, saveConfig } from './state.js';
+import { callApi } from './api.js';
+import { initUI, showToast, displayResult, renderQueryTable, renderViziteTable, renderViziteOnayliTable, renderViziteManuelTable } from './ui.js';
+
 document.addEventListener('DOMContentLoaded', () => {
-    // === State & Config ===
-    const state = {
-        activeSection: 'ise-giris',
-        config: JSON.parse(localStorage.getItem('sgkConfig')) || {
-            kullaniciAdi: '',
-            sistemSifre: '',
-            isyeriSifre: '',
-            isyeriKodu: '',
-            isyeriSicil: '',
-            apiKey: ''
-        }
-    };
+    // 1. Initialize UI (TomSelect, Navigation)
+    initUI();
 
-    // === DOM Elements ===
-    const navLinks = document.querySelectorAll('.nav-link');
-    const sections = document.querySelectorAll('.section');
-    const sectionTitle = document.getElementById('section-title');
-    const sectionDesc = document.getElementById('section-desc');
-
-    // Forms
+    // 2. DOM Elements
     const formIseGiris = document.getElementById('form-ise-giris');
     const formIstenCikis = document.getElementById('form-isten-cikis');
     const btnSorgula = document.getElementById('btn-sorgula');
@@ -33,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         apiKey: document.getElementById('config-api-key')
     };
 
-    // Initialize Config
+    // Initialize Config Fields
     configInputs.user.value = state.config.kullaniciAdi;
     configInputs.sysPass.value = state.config.sistemSifre;
     configInputs.workPass.value = state.config.isyeriSifre || '';
@@ -58,41 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
         groupKismiGun.style.display = selectKismi.value === 'E' ? 'block' : 'none';
     });
 
-    // === Navigation ===
-    navLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            const section = link.getAttribute('data-section');
-            switchSection(section);
-        });
-    });
-
-    function switchSection(sectionId) {
-        state.activeSection = sectionId;
-
-        // Update Nav
-        navLinks.forEach(l => l.classList.remove('active'));
-        document.querySelector(`.nav-link[data-section="${sectionId}"]`).classList.add('active');
-
-        // Update Visibility
-        sections.forEach(s => s.style.display = 'none');
-        document.getElementById(`section-${sectionId}`).style.display = 'block';
-
-        // Update Title/Desc
-        const info = {
-            'ise-giris': ['İşe Giriş İşlemleri', 'Yeni personel girişi için gerekli bilgileri doldurun.'],
-            'isten-cikis': ['İşten Çıkış İşlemleri', 'Personel ayrılışı için gerekli bilgileri doldurun.'],
-            'sorgulama': ['SGK Sorgulama Paneli', 'Mevcut kayıtları SGK üzerinden sorgulayın.'],
-            'ayarlar': ['SGK Bağlantı Ayarları', 'SGK Web Servis kullanıcı bilgilerini yapılandırın.']
-        };
-        sectionTitle.innerText = info[sectionId][0];
-        sectionDesc.innerText = info[sectionId][1];
-    }
-
-    // === Handlers ===
+    // 3. Handlers
 
     // Save Config
     document.getElementById('btn-save-config').addEventListener('click', () => {
-        state.config = {
+        const newConfig = {
             kullaniciAdi: configInputs.user.value,
             sistemSifre: configInputs.sysPass.value,
             isyeriSifre: configInputs.workPass.value,
@@ -100,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isyeriSicil: configInputs.workSicil.value,
             apiKey: configInputs.apiKey.value
         };
-        localStorage.setItem('sgkConfig', JSON.stringify(state.config));
+        saveConfig(newConfig);
         showToast('Ayarlar başarıyla kaydedildi.', 'success');
     });
 
@@ -192,138 +150,398 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // === Helpers ===
-
-    async function callApi(endpoint, payload) {
-        const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'X-API-KEY': state.config.apiKey || '' 
-            },
-            body: JSON.stringify(payload)
+    // Vizite Sub-tab Switcher
+    document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const targetId = e.currentTarget.getAttribute('data-target');
+            
+            // Toggle active class on buttons
+            document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            
+            // Toggle visibility of panels
+            document.querySelectorAll('.vizite-sub-content').forEach(panel => panel.style.display = 'none');
+            document.getElementById(targetId).style.display = 'block';
         });
-        
-        // Check for PDF content type
-        const contentType = res.headers.get('content-type');
-        if (contentType && contentType.includes('application/pdf')) {
-            return res.blob();
-        }
+    });
 
-        const json = await res.json();
-        if (!res.ok) {
-            // SgkApiResponse uses sonucMesaj
-            const errorMsg = json.sonucMesaj || json.message || 'Bilinmeyen bir hata oluştu';
-            throw new Error(errorMsg);
-        }
-        return json;
+    // Toggle Vizite Query Tipi (Tarih vs TCKN)
+    const selectSorguTipi = document.getElementById('vizite-sorgu-tipi');
+    const groupViziteTarih = document.getElementById('group-vizite-tarih');
+    const groupViziteTckn = document.getElementById('group-vizite-tckn');
+    
+    if (selectSorguTipi) {
+        selectSorguTipi.addEventListener('change', () => {
+            if (selectSorguTipi.value === 'tarih') {
+                groupViziteTarih.style.display = 'block';
+                groupViziteTckn.style.display = 'none';
+            } else {
+                groupViziteTarih.style.display = 'none';
+                groupViziteTckn.style.display = 'block';
+            }
+        });
     }
 
-    async function downloadPdf(type, refCode) {
-        const endpoint = `/api/sgk/${type}/pdf/${refCode}`;
-        try {
-            showToast('PDF hazırlanıyor...', 'info');
-            const blob = await callApi(endpoint, state.config);
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SGK_${type}_${refCode}.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            showToast('PDF başarıyla indirildi.', 'success');
-        } catch (err) {
-            showToast('PDF indirilirken hata oluştu: ' + err.message, 'error');
-        }
-    }
+    // Vizite Sorgulama
+    const btnViziteSorgula = document.getElementById('btn-vizite-sorgula');
+    btnViziteSorgula.addEventListener('click', async () => {
+        const sorguTipi = document.getElementById('vizite-sorgu-tipi').value;
+        let endpoint = '';
+        let payload = { kullaniciBilgileri: state.config };
 
-    // Attach download handler to window for inline HTML onclick
-    window.downloadPdf = downloadPdf;
-
-    function displayResult(type, response) {
-        const area = document.getElementById(`result-${type}`);
-        area.style.display = 'block';
-
-        if (response.sonucKodu === 0) {
-            const resData = response.data;
-            const item = type === 'ise-giris' ? resData.sigortaliIseGirisSonuc[0] : resData.sigortaliIstenCikisSonuc[0];
-
-            area.innerHTML = `
-                <div class="glass-card" style="border-color: var(--success); background: rgba(16, 185, 129, 0.05);">
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <div>
-                            <h3 style="color: var(--success)"><i class="fas fa-check-circle"></i> İşlem Başarılı</h3>
-                            <p style="margin-top: 0.5rem; color: var(--text-main);">${item.islemAciklamasi || 'Kayıt SGK sistemine başarıyla iletildi.'}</p>
-                            <button class="btn btn-secondary" style="margin-top: 1rem; font-size: 0.8rem;" 
-                                    onclick="downloadPdf('${type}', '${item.referansKodu}')">
-                                <i class="fas fa-file-pdf"></i> PDF Olarak İndir
-                            </button>
-                        </div>
-                        <div style="text-align: right;">
-                            <label>REFERANS KODU</label>
-                            <div class="reference-code">${item.referansKodu || 'N/A'}</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            showToast('İşlem başarıyla tamamlandı.', 'success');
+        if (sorguTipi === 'tarih') {
+            const tarih = document.getElementById('vizite-tarih').value.trim();
+            if (!/^\d{2}\.\d{2}\.\d{4}$/.test(tarih)) {
+                showToast('Tarih formatı GG.AA.YYYY olmalıdır.', 'error');
+                return;
+            }
+            endpoint = '/api/vizite/rapor-arama';
+            payload.tarih = tarih;
         } else {
-            area.innerHTML = `
-                <div class="glass-card" style="border-color: var(--error); background: rgba(244, 63, 94, 0.05);">
-                    <h3 style="color: var(--error)"><i class="fas fa-exclamation-circle"></i> SGK Hatası</h3>
-                    <p style="margin-top: 0.5rem; color: var(--text-main);">${response.sonucMesaj || 'Detaylı hata bilgisi bulunamadı.'}</p>
-                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Hata Kodu: ${response.sonucKodu}</p>
-                </div>
-            `;
+            const tckNo = document.getElementById('vizite-sorgu-tckn').value.trim();
+            if (!/^\d{11}$/.test(tckNo)) {
+                showToast('TC Kimlik No 11 haneli bir sayı olmalıdır.', 'error');
+                return;
+            }
+            endpoint = '/api/vizite/rapor-arama-tc';
+            payload.tckNo = tckNo;
         }
-    }
 
-    function renderQueryTable(data, type) {
-        const area = document.getElementById('result-sorgulama');
-        const listName = type === 'giris' ? 'iseGirisKayitlari' : 'istenCikisKayitlari';
-        const list = data[listName] || [];
+        try {
+            const res = await callApi(endpoint, payload);
+            if (res.basarili) {
+                renderViziteTable(res.veri);
+                attachViziteEvents();
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
 
-        if (list.length === 0) {
-            area.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Kayıt bulunamadı.</p>';
+    // Onaylı Raporlar Sorgulama
+    const btnViziteOnayliSorgula = document.getElementById('btn-vizite-onayli-sorgula');
+    btnViziteOnayliSorgula.addEventListener('click', async () => {
+        const tarih1 = document.getElementById('vizite-onayli-tarih1').value.trim();
+        const tarih2 = document.getElementById('vizite-onayli-tarih2').value.trim();
+
+        if (!/^\d{2}\.\d{2}\.\d{4}$/.test(tarih1) || !/^\d{2}\.\d{2}\.\d{4}$/.test(tarih2)) {
+            showToast('Tarih formatı GG.AA.YYYY olmalıdır.', 'error');
             return;
         }
 
-        let rows = list.map(item => `
-            <tr>
-                <td style="padding: 1rem; border-bottom: 1px solid var(--border);">${item.tckimlikNo}</td>
-                <td style="padding: 1rem; border-bottom: 1px solid var(--border);">${type === 'giris' ? item.girisTarihi : item.cikisTarihi}</td>
-                <td style="padding: 1rem; border-bottom: 1px solid var(--border);">${item.sicilno || '-'}</td>
-                <td style="padding: 1rem; border-bottom: 1px solid var(--border);">${item.islemTarihi || '-'}</td>
-            </tr>
-        `).join('');
+        const payload = {
+            kullaniciBilgileri: state.config,
+            tarih1: tarih1,
+            tarih2: tarih2
+        };
 
-        area.innerHTML = `
-            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
-                <thead style="text-align: left; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">
-                    <tr>
-                        <th style="padding: 1rem;">TCKN</th>
-                        <th style="padding: 1rem;">${type === 'giris' ? 'Giriş' : 'Çıkış'} Tar.</th>
-                        <th style="padding: 1rem;">Sicil No</th>
-                        <th style="padding: 1rem;">İşlem Tar.</th>
-                    </tr>
-                </thead>
-                <tbody>${rows}</tbody>
-            </table>
-        `;
+        try {
+            const res = await callApi('/api/vizite/onayli-raporlar', payload);
+            if (res.basarili) {
+                renderViziteOnayliTable(res.veri);
+                attachViziteOnayliEvents();
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    // Manuel Bildirim Kaydet
+    const btnManuelKaydet = document.getElementById('btn-manuel-kaydet');
+    btnManuelKaydet.addEventListener('click', async () => {
+        const tckNo = document.getElementById('manuel-tckn').value.trim();
+        const nitelik = document.getElementById('manuel-nitelik').value.trim();
+        const baslangic = document.getElementById('manuel-baslangic').value.trim();
+        const iseBaslama = document.getElementById('manuel-ise-baslama').value.trim();
+
+        if (!/^\d{11}$/.test(tckNo)) {
+            showToast('TC Kimlik No 11 haneli bir sayı olmalıdır.', 'error');
+            return;
+        }
+        if (!/^\d{2}\.\d{2}\.\d{4}$/.test(baslangic) || !/^\d{2}\.\d{2}\.\d{4}$/.test(iseBaslama)) {
+            showToast('Tarih formatı GG.AA.YYYY olmalıdır.', 'error');
+            return;
+        }
+
+        const payload = {
+            kullaniciBilgileri: state.config,
+            tckNo: tckNo,
+            raporBaslangicTarihi: baslangic,
+            iseBaslamaTarihi: iseBaslama,
+            nitelikDurumu: nitelik
+        };
+
+        try {
+            const res = await callApi('/api/vizite/manuel-giris', payload);
+            if (res.basarili) {
+                showToast(res.sonucMesaji || 'Manuel bildirim başarıyla kaydedildi.', 'success');
+                // Temizle
+                document.getElementById('manuel-tckn').value = '';
+                document.getElementById('manuel-baslangic').value = '';
+                document.getElementById('manuel-ise-baslama').value = '';
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    // Manuel Bildirim Sorgula
+    const btnManuelSorgula = document.getElementById('btn-manuel-sorgula');
+    btnManuelSorgula.addEventListener('click', async () => {
+        const tckNo = document.getElementById('manuel-sorgu-tckn').value.trim();
+        if (!/^\d{11}$/.test(tckNo)) {
+            showToast('Sorgulanacak TC Kimlik No 11 haneli bir sayı olmalıdır.', 'error');
+            return;
+        }
+
+        const payload = {
+            kullaniciBilgileri: state.config,
+            tckNo: tckNo
+        };
+
+        try {
+            const res = await callApi('/api/vizite/manuel-goruntu', payload);
+            if (res.basarili) {
+                renderViziteManuelTable(res.veri);
+                attachViziteManuelEvents();
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    // İşveren İletişim Getir
+    const btnIletisimGetir = document.getElementById('btn-iletisim-getir');
+    btnIletisimGetir.addEventListener('click', async () => {
+        try {
+            const res = await callApi('/api/vizite/isveren-iletisim-goruntu', state.config);
+            if (res.basarili) {
+                if (res.veri && res.veri.length > 0) {
+                    document.getElementById('iletisim-eposta').value = res.veri[0].eposta || '';
+                    document.getElementById('iletisim-ceptel').value = res.veri[0].tel || '';
+                    showToast('İletişim bilgileri başarıyla getirildi.', 'success');
+                } else {
+                    showToast('Kayıtlı iletişim bilgisi bulunamadı.', 'info');
+                }
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    // İşveren İletişim Kaydet
+    const btnIletisimKaydet = document.getElementById('btn-iletisim-kaydet');
+    btnIletisimKaydet.addEventListener('click', async () => {
+        const eposta = document.getElementById('iletisim-eposta').value.trim();
+        let cepTel = document.getElementById('iletisim-ceptel').value.trim();
+
+        if (!eposta || !cepTel) {
+            showToast('E-posta ve cep telefonu alanları zorunludur.', 'error');
+            return;
+        }
+
+        // 10 haneli girildiyse başına 0 ekle (SGK 11 hane bekler: 05XXXXXXXXX)
+        if (cepTel.length === 10 && cepTel.startsWith('5')) {
+            cepTel = '0' + cepTel;
+        }
+
+        if (!/^\d{11}$/.test(cepTel)) {
+            showToast('Cep telefonu 11 haneli bir sayı olmalıdır (Örn: 05XXXXXXXXX).', 'error');
+            return;
+        }
+
+        const payload = {
+            kullaniciBilgileri: state.config,
+            eposta: eposta,
+            cepTel: cepTel
+        };
+
+        try {
+            const res = await callApi('/api/vizite/isveren-iletisim', payload);
+            if (res.basarili) {
+                showToast(res.sonucMesaji || 'İletişim bilgileri başarıyla kaydedildi.', 'success');
+            } else {
+                showToast(res.sonucMesaji, 'error');
+            }
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    function attachViziteEvents() {
+        document.querySelectorAll('.btn-vizite-kapat').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const medulaRaporId = e.currentTarget.getAttribute('data-id');
+                try {
+                    const res = await callApi('/api/vizite/rapor-kapat', {
+                        kullaniciBilgileri: state.config,
+                        medulaRaporId: medulaRaporId
+                    });
+                    if (res.basarili) {
+                        showToast('Rapor başarıyla kapatıldı.', 'success');
+                        btnViziteSorgula.click(); // Yenile
+                    } else {
+                        showToast(res.sonucMesaji, 'error');
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-vizite-personelim-degil').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const target = e.currentTarget;
+                try {
+                    const res = await callApi('/api/vizite/personelim-degildir', {
+                        kullaniciBilgileri: state.config,
+                        tckNo: target.getAttribute('data-tckn'),
+                        vaka: target.getAttribute('data-vaka'),
+                        medulaRaporId: target.getAttribute('data-id')
+                    });
+                    if (res.basarili) {
+                        showToast('Personelim değildir bildirimi başarıyla iletildi.', 'success');
+                        btnViziteSorgula.click(); // Yenile
+                    } else {
+                        showToast(res.sonucMesaji, 'error');
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-vizite-onay').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const target = e.currentTarget;
+                try {
+                    const isbaskonttar = target.getAttribute('data-isbaskonttar');
+                    const abittar = target.getAttribute('data-abittar');
+                    const yatrapbittar = target.getAttribute('data-yatrapbittar');
+
+                    const parseDate = (dateStr) => {
+                        if (!dateStr || !/\d/.test(dateStr)) return null;
+                        dateStr = dateStr.trim().split(' ')[0];
+                        if (dateStr.includes('.')) {
+                            const parts = dateStr.split('.');
+                            if (parts.length === 3) {
+                                return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                            }
+                        } else if (dateStr.includes('-')) {
+                            const parts = dateStr.split('-');
+                            if (parts.length === 3) {
+                                if (parts[0].length === 4) {
+                                    return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                                } else {
+                                    return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                                }
+                            }
+                        }
+                        return null;
+                    };
+
+                    const formatDate = (date) => {
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const yyyy = date.getFullYear();
+                        return `${dd}.${mm}.${yyyy}`;
+                    };
+
+                    let cleanTarih = '';
+
+                    // Rapor bitiş tarihini belirle (abittar veya yatrapbittar)
+                    let rawEndDate = abittar || yatrapbittar;
+                    if (rawEndDate && rawEndDate.trim() && rawEndDate !== 'null' && rawEndDate !== 'undefined' && /\d/.test(rawEndDate)) {
+                        cleanTarih = rawEndDate.trim().split(' ')[0];
+                    } else if (isbaskonttar && isbaskonttar.trim() && isbaskonttar !== 'null' && isbaskonttar !== 'undefined' && /\d/.test(isbaskonttar)) {
+                        // Eğer sadece iş başı tarihi varsa ve SGK tarihi rapor bitişinden büyük istemiyorsa, iş başından 1 gün çıkararak bitişi buluruz
+                        const parsed = parseDate(isbaskonttar);
+                        if (parsed) {
+                            parsed.setDate(parsed.getDate() - 1);
+                            cleanTarih = formatDate(parsed);
+                        } else {
+                            cleanTarih = isbaskonttar.trim().split(' ')[0];
+                        }
+                    }
+
+                    if (!cleanTarih) {
+                        const today = new Date();
+                        cleanTarih = formatDate(today);
+                    }
+
+                    const res = await callApi('/api/vizite/rapor-onay', {
+                        kullaniciBilgileri: state.config,
+                        tckNo: target.getAttribute('data-tckn'),
+                        vaka: target.getAttribute('data-vaka'),
+                        medulaRaporId: target.getAttribute('data-id'),
+                        nitelikDurumu: '0', // 0: Çalışmamıştır varsayılan
+                        tarih: cleanTarih
+                    });
+                    if (res.basarili) {
+                        showToast('Rapor başarıyla onaylandı.', 'success');
+                        btnViziteSorgula.click(); // Yenile
+                    } else {
+                        showToast(res.sonucMesaji, 'error');
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        });
     }
 
-    function showToast(message, type = 'info') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
-        const color = type === 'success' ? 'var(--success)' : 'var(--error)';
+    function attachViziteOnayliEvents() {
+        document.querySelectorAll('.btn-vizite-onay-iptal').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const target = e.currentTarget;
+                try {
+                    const res = await callApi('/api/vizite/onay-iptal', {
+                        kullaniciBilgileri: state.config,
+                        medulaRaporId: target.getAttribute('data-id')
+                    });
+                    if (res.basarili) {
+                        showToast('Rapor onayı başarıyla iptal edildi.', 'success');
+                        btnViziteOnayliSorgula.click(); // Yenile
+                    } else {
+                        showToast(res.sonucMesaji, 'error');
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        });
+    }
 
-        toast.innerHTML = `
-            <i class="fas ${icon}" style="color: ${color}"></i>
-            <span>${message}</span>
-        `;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), 4000);
+    function attachViziteManuelEvents() {
+        document.querySelectorAll('.btn-vizite-manuel-sil').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const target = e.currentTarget;
+                try {
+                    const res = await callApi('/api/vizite/manuel-sil', {
+                        kullaniciBilgileri: state.config,
+                        id: target.getAttribute('data-id'),
+                        tckNo: target.getAttribute('data-tckn')
+                    });
+                    if (res.basarili) {
+                        showToast('Manuel bildirim başarıyla silindi.', 'success');
+                        btnManuelSorgula.click(); // Yenile
+                    } else {
+                        showToast(res.sonucMesaji, 'error');
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            });
+        });
     }
 });

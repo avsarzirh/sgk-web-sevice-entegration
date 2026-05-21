@@ -14,7 +14,7 @@ spring:
   # "test": SGK'nın gerçek test sunucularına (sgkt...) istek atar.
   # "prod" veya boş: SGK'nın canlı sunucularına (uyg...) istek atar.
   profiles:
-    active: demo # Modu değiştirmek için "demo", "test" veya "prod" yazın.
+    active: prod # Modu değiştirmek için "demo", "test" veya "prod" yazın.
   jackson:
     default-property-inclusion: non_null
 
@@ -23,6 +23,7 @@ sgk:
   wsdl:
     ise-giris: https://uyg.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIseGirisService
     isten-cikis: https://uyg.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIstenCikisService
+    vizite: https://uyg.sgk.gov.tr/Ws_Vizite/services/ViziteGonder
 
   # Kullanıcı kimlik bilgileri (Opsiyonel: Arayüzden girilmediği durumlar için yedek)
   kullanici:
@@ -62,3 +63,4 @@ sgk:
   wsdl:
     ise-giris: https://sgkt.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIseGirisService
     isten-cikis: https://sgkt.sgk.gov.tr/WS_SgkTescil4a/WS_SgkIstenCikisService
+    vizite: https://sgkt.sgk.gov.tr/Ws_Vizite/services/ViziteGonder

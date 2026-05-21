@@ -1,4 +1,4 @@
-package tr.gov.sgk.sgk4a.config;
+package tr.gov.sgk.core.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
